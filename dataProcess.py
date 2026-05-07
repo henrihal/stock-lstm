@@ -113,8 +113,8 @@ def runPipeline(seq_len=60, batch_size=32):
     X_train, X_test = X[:split_idx], X[split_idx:]
     y_train, y_test = y[:split_idx], y[split_idx:]
 
-    train_dataset = StockDataset(X_train, X_test)
-    test_dataset = StockDataset(y_train, y_test)
+    train_dataset = StockDataset(X_train, y_train)
+    test_dataset = StockDataset(X_test, y_test)
 
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
