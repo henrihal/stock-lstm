@@ -2,10 +2,10 @@ import torch
 import torch.nn as nn
 
 
-def train_model(model, train_loader, test_loader, device, epochs=100, lr=1e-3):
+def train_model(model, train_loader, test_loader, device, epochs=100, lr=1e-3, weight_decay=1e-4):
     criterion = nn.MSELoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, patience=5, factor=0.5)
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, patience=15, factor=0.5)
     train_losses = []
     val_losses = []
 
@@ -44,4 +44,4 @@ def train_model(model, train_loader, test_loader, device, epochs=100, lr=1e-3):
         if epoch % 10 == 0:
             print(f"Epoch {epoch:3d} | Train loss: {train_loss:.6f} | Val loss: {val_loss:.6f}")
 
-    torch.save(model.state_dict(), "../models/test.pth")
+    return train_losses, val_losses

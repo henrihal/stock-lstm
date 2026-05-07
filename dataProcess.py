@@ -6,7 +6,7 @@ from torch.utils.data import DataLoader, Dataset
 
 
 def dataFetch():
-    return yf.download("^GSPC", start="2010-01-01", multi_level_index=False)
+    return yf.download("^GSPC", start="2010-01-01", multi_level_index=False, progress=False)
 
 
 def dataFeatures(df):
@@ -28,14 +28,24 @@ def dataFeatures(df):
     prev_close = df["Close"].shift(1)
     tr = np.maximum(df["High"], prev_close) - np.minimum(df["Low"], prev_close)
     df["ATR"] = tr.rolling(14).mean()
+    df["ATR_pct"] = (df["ATR"] / df["Close"])
 
     # BB
     df["BB_upper"] = df["SMA_20"] + (2 * df["Close"].rolling(window=20).std())
     df["BB_lower"] = df["SMA_20"] - (2 * df["Close"].rolling(window=20).std())
     df["BB_width"] = (df["BB_upper"] - df["BB_lower"]) / df["SMA_20"]
+    df["BB_pct"] = (df["Close"] - df["BB_lower"]) / (df["BB_upper"] - df["BB_lower"])
+
+    # Price-level ratios (stationary alternatives to raw prices)
+    df["EMA_ratio"] = df["EMA_12"] / df["SMA_20"]
+    df["SMA_ratio"] = df["SMA_20"] / df["SMA_50"]
 
     # Volume signal
     df["Volume_MA"] = df["Volume"].rolling(window=20).mean()
+    df["Volume_relative"] = df["Volume"] / df["Volume_MA"]
+
+    # Target log return
+    df["Log_Return"] = np.log(df["Close"]).diff()
 
     # Drop NaN rows
     df.dropna(inplace=True)
@@ -44,20 +54,16 @@ def dataFeatures(df):
 
 def dataScaler(df):
     feature_columns = [
-        "Close",
-        "Volume",
-        "SMA_20",
-        "SMA_50",
-        "EMA_12",
         "RSI",
-        "ATR",
-        "BB_upper",
-        "BB_lower",
+        "ATR_pct",
         "BB_width",
-        "Volume_MA",
+        "BB_pct",
+        "EMA_ratio",
+        "SMA_ratio",
+        "Volume_relative",
     ]
 
-    target_column = ["Close"]
+    target_column = "Log_Return"
 
     feature_data = df[feature_columns].values
     target_data = df[[target_column]].values  # Double brackets for preserving 2D array
@@ -79,7 +85,7 @@ def dataScaler(df):
             target_scaler.transform(target_data[split_idx:]),
         ]
     )
-    return feature_scaled, target_scaled
+    return feature_scaled, target_scaled, target_scaler
 
 
 def create_sequences(features, targets, seq_len=60):
@@ -106,7 +112,7 @@ def runPipeline(seq_len=60, batch_size=32):
     df = dataFetch()
     df = dataFeatures(df)
 
-    features, targets = dataScaler(df)
+    features, targets, target_scaler = dataScaler(df)
     X, y = create_sequences(features, targets, seq_len=seq_len)
 
     split_idx = int(len(X) * 0.8)
@@ -119,4 +125,4 @@ def runPipeline(seq_len=60, batch_size=32):
     train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
     test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
 
-    return train_loader, test_loader
+    return train_loader, test_loader, target_scaler
