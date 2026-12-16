@@ -1,37 +1,37 @@
-# Project 12 - Osakemarkkinaennuste LSTM:llä
+# Project 12 - Stock Market Prediction with LSTM
 
-Projekti on tehty Tietotekniikan laboratoriokurssia varten. Projektin ideana on rakentaa LSTM-pohjainen neuroverkko, joka ennustaa S&P 500 -indeksin päivittäistä suuntaa teknisten indikaattorien avulla.
+This project was made for the Computer Science laboratory course. The idea of the project is to build an LSTM-based neural network that predicts the daily direction of the S&P 500 index using technical indicators.
 
-## Yleiskatsaus
+## Overview
 
-Malli hakee historiallisen S&P 500 -datan vuodesta 2010 alkaen ja laskee teknisiä indikaattoreita, kuten RSI, ATR, Bollingerin nauhat sekä liukuvien keskiarvojen suhteita. Näiden pohjalta LSTM-verkko ennustaa seuraavan päivän logaritmista tuottoa. Kohdemuuttujana käytetään logaritmista tuottoa raakojen hintojen sijaan, jotta datan stationaarisuus säilyy koko aika-alueella.
+The model fetches historical S&P 500 data starting from 2010 and computes technical indicators such as RSI, ATR, Bollinger Bands and moving average ratios. Based on these, the LSTM network predicts the next day's logarithmic return. The logarithmic return is used as the target variable instead of raw prices so that the data remains stationary across the entire time range.
 
-## Teknologiat
+## Technologies
 
-- **Suoritusympäristö:** Python 3.14
-- **Syväoppiminen:** PyTorch (LSTM-arkkitehtuuri)
-- **Data:** yfinance (S&P 500, tunnus `^GSPC`)
-- **Esikäsittely:** NumPy, Pandas, scikit-learn
+- **Runtime:** Python 3.14
+- **Deep learning:** PyTorch (LSTM architecture)
+- **Data:** yfinance (S&P 500, ticker `^GSPC`)
+- **Preprocessing:** NumPy, Pandas, scikit-learn
 
-## Projektin rakenne
+## Project Structure
 
 ```
 src/
-  dataProcess.py  # Datan haku, piirteiden laskenta, skaalaus ja sekvenssien luonti
-  model.py        # StockLSTM-arkkitehtuuri
-  train.py        # Opetussilmukka, validointi ja oppimisnopeuden säätö
-  main.py         # Pääohjelma: pipeline, opetus ja arviointi
-  test_model.pth  # Tallennettu mallin tila
+  dataProcess.py  # Data fetching, feature computation, scaling and sequence creation
+  model.py        # StockLSTM architecture
+  train.py        # Training loop, validation and learning rate scheduling
+  main.py         # Main program: pipeline, training and evaluation
+  test_model.pth  # Saved model state
 ```
 
-## Aloittaminen
+## Getting Started
 
-### Vaatimukset
+### Requirements
 
 - Python 3.14
 - pip
 
-### Asennus
+### Installation
 
 ```bash
 python -m venv venv
@@ -39,45 +39,45 @@ source venv/bin/activate
 pip install torch numpy pandas scikit-learn yfinance
 ```
 
-### Mallin opetus ja arviointi
+### Training and Evaluating the Model
 
 ```bash
 cd src
 python main.py
 ```
 
-Ohjelma hakee datan automaattisesti, opettaa mallin ja tulostaa tulokset.
+The program fetches the data automatically, trains the model and prints the results.
 
-## Arkkitehtuuri
+## Architecture
 
-| Parametri | Arvo |
-|-----------|------|
-| Malli | LSTM |
-| Piirteet | 7 |
-| Piilokerroksen koko | 64 |
-| Kerroksia | 2 |
+| Parameter | Value |
+|-----------|-------|
+| Model | LSTM |
+| Features | 7 |
+| Hidden size | 64 |
+| Layers | 2 |
 | Dropout | 0.2 |
-| Sekvenssipituus | 60 päivää |
-| Optimoija | Adam |
-| Häviöfunktio | MSELoss |
+| Sequence length | 60 days |
+| Optimizer | Adam |
+| Loss function | MSELoss |
 
-## Piirteet
+## Features
 
-| Piirre | Kuvaus |
+| Feature | Description |
+|---------|-------------|
+| `RSI` | Relative Strength Index (0–100) |
+| `ATR_pct` | Average True Range relative to price |
+| `BB_width` | Bollinger Band width relative to SMA_20 |
+| `BB_pct` | Price position within the Bollinger Bands (0–1) |
+| `EMA_ratio` | EMA_12 / SMA_20, short-term momentum signal |
+| `SMA_ratio` | SMA_20 / SMA_50, trend direction signal |
+| `Volume_relative` | Daily volume relative to the 20-day average volume |
+
+## Results
+
+| Metric | Result |
 |--------|--------|
-| `RSI` | Suhteellinen voimaindeksi (0–100) |
-| `ATR_pct` | Keskimääräinen todellinen vaihteluväli suhteessa hintaan |
-| `BB_width` | Bollingerin nauhojen leveys suhteessa SMA_20:een |
-| `BB_pct` | Hinnan sijainti Bollingerin nauhojen sisällä (0–1) |
-| `EMA_ratio` | EMA_12 / SMA_20, lyhyen aikavälin momentumsignaali |
-| `SMA_ratio` | SMA_20 / SMA_50, trendin suuntasignaali |
-| `Volume_relative` | Päivän volyymi suhteessa 20 päivän keskivolyymiin |
-
-## Tulokset
-
-| Mittari | Tulos |
-|---------|-------|
-| Suuntatarkkuus | 56.6% |
-| MAE | 0.6456% (logaritminen tuotto) |
-| Opetushäviö | ~0.0027 |
-| Validointihäviö | ~0.0018 |
+| Directional accuracy | 56.6% |
+| MAE | 0.6456% (logarithmic return) |
+| Training loss | ~0.0027 |
+| Validation loss | ~0.0018 |
